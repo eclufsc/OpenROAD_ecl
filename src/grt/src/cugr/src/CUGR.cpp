@@ -186,9 +186,9 @@ void CUGR::refineSteinerTopology(std::vector<int>& net_indices)
   const int radius = 3;
   const char* env = std::getenv("CUGR_STEINER_HEATMAP");
   int heatmap_model = env ? std::atoi(env) : 0;
-  const char* k_env = std::getenv("CUGR_STEINER_K");
-  const int k = k_env ? std::atoi(k_env) : 2;
-
+//  const char* k_env = std::getenv("CUGR_STEINER_K");
+//  const int k = k_env ? std::atoi(k_env) : 2;
+    const int k = 1;
   struct SteinerTreeNodeInfo {
     std::shared_ptr<SteinerTreeNode> node;
     std::shared_ptr<SteinerTreeNode> parent;
@@ -242,6 +242,11 @@ void CUGR::refineSteinerTopology(std::vector<int>& net_indices)
   const double t_low    = percentile_h(0.60);
   const double t_medium = percentile_h(0.80);
   const double t_high   = percentile_h(0.95);
+  const double t_median = percentile_h(0.50);
+
+  const double concentration = (t_median > 0) ? (t_high / t_median) : 1.0;
+
+  const double mapped_concentration = std::clamp((concentration - 2.0) / (10.0 - 2.0) * 1.5 + 0.5, 0.5, 2.0);
   const auto t_setup_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now() - t_refine_start).count();
   logger_->report("  refine setup (heatmap+blur+sort): {} ms", t_setup_ms);
@@ -257,11 +262,11 @@ void CUGR::refineSteinerTopology(std::vector<int>& net_indices)
       	double h = h_raw * (1 + k * h_blur);
 
         if (h >= t_high) {
-          cost += h * 10;
+          cost += h * (1 + 9 * mapped_concentration);
         } else if (h >= t_medium) {
-          cost += h * 3;
+          cost += h * (1 + 2 * mapped_concentration);
         } else if (h >= t_low) {
-          cost += h * 2;
+          cost += h * (1 + 1 * mapped_concentration);
         } else {
           cost += h;
         }
