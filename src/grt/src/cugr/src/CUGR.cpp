@@ -278,11 +278,11 @@ void CUGR::refineSteinerTopology(std::vector<int>& net_indices)
       	double h_blur = calculateBlur(2, x, y1);
       	double h = h_raw * (1 + k * h_blur);
         if (h >= t_high) {
-          cost += h * 10;
+          cost += h * (1 + 9 * mapped_concentration);
         } else if (h >= t_medium) {
-          cost += h * 3;
+          cost += h * (1 + 2 * mapped_concentration);
         } else if (h >= t_low) {
-          cost += h * 2;
+          cost += h * (1 + 1 * mapped_concentration);
         } else {
           cost += h;
         }
